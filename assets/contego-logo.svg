@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80">
+  <rect width="400" height="80" fill="none"/>
+  <circle cx="35" cy="40" r="28" fill="#2f52a0"/>
+  <path d="M35 18 C20 18 12 30 12 40 C12 50 20 62 35 62 C42 62 48 58 52 53 L45 48 C42 52 39 54 35 54 C25 54 20 47 20 40 C20 33 25 26 35 26 C39 26 42 28 45 32 L52 27 C48 22 42 18 35 18Z" fill="white"/>
+  <text x="75" y="35" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="#2f52a0">CONTEGO</text>
+  <text x="75" y="58" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#f18700" letter-spacing="1">BEWINDVOERING</text>
+  <text x="248" y="58" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#f18700" letter-spacing="1">&amp; MENTORSCHAP</text>
+</svg>

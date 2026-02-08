@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Huisinspectie - Contego Bewindvoering &amp; Mentorschap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <img src="assets/contego-logo.svg" alt="Contego Bewindvoering &amp; Mentorschap" class="logo">
+        <h1>Huisinspectie Formulier</h1>
+    </header>
+
+    <main class="app-main">
+        <!-- Progress indicator -->
+        <nav class="progress-bar">
+            <div class="progress-step active" data-section="algemeen">
+                <span class="step-number">1</span>
+                <span class="step-label">Algemeen</span>
+            </div>
+            <div class="progress-step" data-section="fotos">
+                <span class="step-number">2</span>
+                <span class="step-label">Foto's</span>
+            </div>
+            <div class="progress-step" data-section="bijzonder">
+                <span class="step-number">3</span>
+                <span class="step-label">Bijzonder</span>
+            </div>
+            <div class="progress-step" data-section="verhuizen">
+                <span class="step-number">4</span>
+                <span class="step-label">Verhuizen</span>
+            </div>
+            <div class="progress-step" data-section="checklist">
+                <span class="step-number">5</span>
+                <span class="step-label">Checklist</span>
+            </div>
+            <div class="progress-step" data-section="ondertekening">
+                <span class="step-number">6</span>
+                <span class="step-label">Ondertekening</span>
+            </div>
+        </nav>
+
+        <!-- Section 1: Algemene informatie -->
+        <section id="algemeen" class="form-section active">
+            <h2>Algemene Informatie</h2>
+            <div class="form-group">
+                <label for="datum">Datum inspectie</label>
+                <input type="date" id="datum" required>
+            </div>
+            <div class="form-group">
+                <label for="bewindvoerder">Naam bewindvoerder</label>
+                <input type="text" id="bewindvoerder" placeholder="Volledige naam" required>
+            </div>
+            <div class="form-group">
+                <label for="client-naam">Naam cliënt</label>
+                <input type="text" id="client-naam" placeholder="Volledige naam cliënt" required>
+            </div>
+            <div class="form-group">
+                <label for="adres">Adres woning</label>
+                <input type="text" id="adres" placeholder="Straat en huisnummer" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="postcode">Postcode</label>
+                    <input type="text" id="postcode" placeholder="1234 AB">
+                </div>
+                <div class="form-group">
+                    <label for="plaats">Plaats</label>
+                    <input type="text" id="plaats" placeholder="Plaatsnaam">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="opmerkingen-algemeen">Opmerkingen</label>
+                <textarea id="opmerkingen-algemeen" rows="3" placeholder="Eventuele algemene opmerkingen..."></textarea>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-next" onclick="navigateSection('fotos')">Volgende</button>
+            </div>
+        </section>
+
+        <!-- Section 2: Foto's & Collage -->
+        <section id="fotos" class="form-section">
+            <h2>Foto's Inboedel</h2>
+            <p class="section-description">Maak foto's van de inboedel. Deze worden automatisch samengevoegd tot een collage.</p>
+
+            <div class="photo-grid" id="photo-grid-inboedel">
+                <!-- Photos will be added here dynamically -->
+            </div>
+
+            <div class="photo-actions">
+                <label class="btn btn-primary btn-camera">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Foto maken
+                    <input type="file" accept="image/*" capture="environment" multiple class="hidden-input" onchange="addPhotos(event, 'inboedel')">
+                </label>
+                <label class="btn btn-secondary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Uit galerij
+                    <input type="file" accept="image/*" multiple class="hidden-input" onchange="addPhotos(event, 'inboedel')">
+                </label>
+            </div>
+
+            <div id="collage-preview-inboedel" class="collage-preview" style="display:none;">
+                <h3>Collage Voorbeeld</h3>
+                <canvas id="collage-canvas-inboedel"></canvas>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-back" onclick="navigateSection('algemeen')">Vorige</button>
+                <button class="btn btn-next" onclick="navigateSection('bijzonder')">Volgende</button>
+            </div>
+        </section>
+
+        <!-- Section 3: Bijzondere / Waardevolle spullen -->
+        <section id="bijzonder" class="form-section">
+            <h2>Bijzondere &amp; Waardevolle Spullen</h2>
+            <p class="section-description">Voeg foto's toe van bijzondere of waardevolle spullen met toelichting.</p>
+
+            <div id="valuable-items-list">
+                <!-- Items will be added here dynamically -->
+            </div>
+
+            <button class="btn btn-primary btn-add-item" onclick="addValuableItem()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Item toevoegen
+            </button>
+
+            <div class="nav-buttons">
+                <button class="btn btn-back" onclick="navigateSection('fotos')">Vorige</button>
+                <button class="btn btn-next" onclick="navigateSection('verhuizen')">Volgende</button>
+            </div>
+        </section>
+
+        <!-- Section 4: Verhuisopties -->
+        <section id="verhuizen" class="form-section">
+            <h2>Verhuisopties</h2>
+            <p class="section-description">Geef aan welke spullen verhuisd moeten worden.</p>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="verhuizen-toggle" onchange="toggleVerhuisDetails()">
+                    <span class="checkmark"></span>
+                    Spullen verhuizen
+                </label>
+            </div>
+
+            <div id="verhuis-details" class="verhuis-details" style="display:none;">
+                <div class="form-group">
+                    <label for="nieuw-adres">Nieuw adres</label>
+                    <input type="text" id="nieuw-adres" placeholder="Straat en huisnummer">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nieuw-postcode">Postcode</label>
+                        <input type="text" id="nieuw-postcode" placeholder="1234 AB">
+                    </div>
+                    <div class="form-group">
+                        <label for="nieuw-plaats">Plaats</label>
+                        <input type="text" id="nieuw-plaats" placeholder="Plaatsnaam">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="verhuis-opmerkingen">Opmerkingen verhuizing</label>
+                    <textarea id="verhuis-opmerkingen" rows="2" placeholder="Bijzonderheden over de verhuizing..."></textarea>
+                </div>
+
+                <h3>Spullen om te verhuizen</h3>
+                <p class="section-description">Voeg foto's toe van spullen die verhuisd moeten worden.</p>
+
+                <div id="moving-items-list">
+                    <!-- Moving items will be added here dynamically -->
+                </div>
+
+                <button class="btn btn-primary btn-add-item" onclick="addMovingItem()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Verhuisitem toevoegen
+                </button>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-back" onclick="navigateSection('bijzonder')">Vorige</button>
+                <button class="btn btn-next" onclick="navigateSection('checklist')">Volgende</button>
+            </div>
+        </section>
+
+        <!-- Section 5: Checklist -->
+        <section id="checklist" class="form-section">
+            <h2>Checklist</h2>
+
+            <!-- Meterstanden -->
+            <div class="checklist-card">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                    Meterstanden
+                </h3>
+                <div class="form-group">
+                    <label for="meter-elektra">Elektra (kWh)</label>
+                    <input type="text" id="meter-elektra" placeholder="Stand in kWh">
+                </div>
+                <div class="form-group">
+                    <label for="meter-gas">Gas (m³)</label>
+                    <input type="text" id="meter-gas" placeholder="Stand in m³">
+                </div>
+                <div class="form-group">
+                    <label for="meter-water">Water (m³)</label>
+                    <input type="text" id="meter-water" placeholder="Stand in m³">
+                </div>
+                <div class="form-group">
+                    <label for="meter-datum">Datum opname</label>
+                    <input type="date" id="meter-datum">
+                </div>
+                <div class="form-group">
+                    <label for="meter-opmerkingen">Opmerkingen meterstanden</label>
+                    <textarea id="meter-opmerkingen" rows="2" placeholder="Eventuele opmerkingen..."></textarea>
+                </div>
+
+                <div class="photo-actions photo-actions-small">
+                    <label class="btn btn-secondary btn-sm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        Foto meterstanden
+                        <input type="file" accept="image/*" capture="environment" multiple class="hidden-input" onchange="addPhotos(event, 'meterstanden')">
+                    </label>
+                </div>
+                <div class="photo-grid photo-grid-small" id="photo-grid-meterstanden"></div>
+            </div>
+
+            <!-- TV / Internet -->
+            <div class="checklist-card">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                    TV / Internet
+                </h3>
+                <div class="form-group">
+                    <label for="tv-provider">Provider</label>
+                    <input type="text" id="tv-provider" placeholder="Bijv. KPN, Ziggo, T-Mobile">
+                </div>
+                <div class="form-group">
+                    <label for="tv-abonnement">Type abonnement</label>
+                    <input type="text" id="tv-abonnement" placeholder="Bijv. Internet + TV + Bellen">
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="tv-opzeggen">
+                        <span class="checkmark"></span>
+                        Abonnement opzeggen
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="tv-opmerkingen">Opmerkingen TV/Internet</label>
+                    <textarea id="tv-opmerkingen" rows="2" placeholder="Eventuele opmerkingen..."></textarea>
+                </div>
+            </div>
+
+            <!-- Persoonsalarmering -->
+            <div class="checklist-card">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    Persoonsalarmering
+                </h3>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="alarm-aanwezig" onchange="toggleAlarmDetails()">
+                        <span class="checkmark"></span>
+                        Persoonsalarmering aanwezig
+                    </label>
+                </div>
+                <div id="alarm-details" style="display:none;">
+                    <div class="form-group">
+                        <label for="alarm-locatie">Locatie in de woning</label>
+                        <input type="text" id="alarm-locatie" placeholder="Bijv. Woonkamer, naast het bed">
+                    </div>
+                    <div class="form-group">
+                        <label for="alarm-type">Type / Aanbieder</label>
+                        <input type="text" id="alarm-type" placeholder="Bijv. PersonenAlarmering.nl">
+                    </div>
+                    <div class="form-group">
+                        <label for="alarm-opmerkingen">Opmerkingen</label>
+                        <textarea id="alarm-opmerkingen" rows="2" placeholder="Eventuele opmerkingen..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-back" onclick="navigateSection('verhuizen')">Vorige</button>
+                <button class="btn btn-next" onclick="navigateSection('ondertekening')">Volgende</button>
+            </div>
+        </section>
+
+        <!-- Section 6: Ondertekening -->
+        <section id="ondertekening" class="form-section">
+            <h2>Ondertekening</h2>
+
+            <div class="signature-block">
+                <h3>Handtekening Bewindvoerder</h3>
+                <div class="signature-container">
+                    <canvas id="signature-bewindvoerder" class="signature-canvas"></canvas>
+                </div>
+                <div class="signature-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="clearSignature('bewindvoerder')">Wissen</button>
+                </div>
+            </div>
+
+            <div class="form-group checkbox-group" style="margin-top: 1.5rem;">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="derde-partij-toggle" onchange="toggleDerdePartij()">
+                    <span class="checkmark"></span>
+                    Derde partij laten meetekenen
+                </label>
+            </div>
+
+            <div id="derde-partij-details" style="display:none;">
+                <div class="form-group">
+                    <label for="derde-naam">Naam derde partij</label>
+                    <input type="text" id="derde-naam" placeholder="Volledige naam">
+                </div>
+                <div class="form-group">
+                    <label for="derde-functie">Functie / Relatie</label>
+                    <input type="text" id="derde-functie" placeholder="Bijv. Familielid, Zorgverlener">
+                </div>
+                <div class="signature-block">
+                    <h3>Handtekening Derde Partij</h3>
+                    <div class="signature-container">
+                        <canvas id="signature-derde" class="signature-canvas"></canvas>
+                    </div>
+                    <div class="signature-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="clearSignature('derde')">Wissen</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-back" onclick="navigateSection('checklist')">Vorige</button>
+                <button class="btn btn-generate" onclick="generatePDF()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    PDF Rapport Genereren
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display:none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>PDF wordt gegenereerd...</p>
+        </div>
+    </div>
+
+    <script src="js/photos.js"></script>
+    <script src="js/signature.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
